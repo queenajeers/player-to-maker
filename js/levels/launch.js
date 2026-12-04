@@ -23,7 +23,7 @@ export async function play(ctx) {
   box.position.set(0.6, 2.3, 0.45);
   rocket.add(box);
   box.position.set(0, 1.7, 0.72);
-  const hero = makeCharacter({ hoodie: ctx.role.hoodie, prop: ctx.role.prop });
+  const hero = makeCharacter(ctx.look);
   hero.position.set(-1.6, 0, 0.6);
   hero.rotation.y = 0.35;
   hero.scale.setScalar(0.85);
@@ -115,6 +115,11 @@ export async function play(ctx) {
         <div><b class="rev">₹0</b><span>money earned</span></div>
       </div>
       <div class="fine">Just for fun: these numbers come from your score.</div>
+      <div class="money">
+        <div class="money-t">${esc(CONFIG.industry.title)}</div>
+        ${CONFIG.industry.bars.map((b, i) => `<div class="mbar ${i ? '' : 'top'}"><span>${esc(b.name)}</span><i style="--w:${(b.value / CONFIG.industry.bars[0].value * 100).toFixed(0)}%;animation-delay:${0.3 + i * 0.25}s"></i><b>${esc(b.show)}</b></div>`).join('')}
+        <div class="fine">${esc(CONFIG.industry.src)}</div>
+      </div>
       <button class="btn primary big next" disabled>Next ▶</button>
     </div>`, 'center');
   const nx = st.querySelector('.next');
@@ -137,7 +142,7 @@ export async function play(ctx) {
       <div class="games">${CONFIG.studentGames.map((g) => `<div class="g"><span>${g.e}</span><b>${esc(g.t)}</b></div>`).join('')}</div>
       <div class="aw">🏆 Our students won <b>Student Game of the Year</b> in India 3 times</div>
       <div class="aw">💼 Our students now work at <b>EA Sports, Product Madness, Sumo Digital</b></div>
-      <button class="btn primary big next">See my score ▶</button>
+      <button class="btn primary big next">Next ▶</button>
     </div>`, 'center');
   await new Promise((r) => onTap(pr.querySelector('.next'), r));
   await hide();

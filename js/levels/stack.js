@@ -147,7 +147,7 @@ export async function play(ctx) {
   canvas.removeEventListener('pointerdown', onDown);
 
   // victory pose on top of the world
-  const hero = makeCharacter({ hoodie: ctx.role.hoodie, prop: null });
+  const hero = makeCharacter(ctx.look);
   hero.scale.setScalar(0.55);
   hero.position.set(top.x, top.y, top.z);
   tower.add(hero);

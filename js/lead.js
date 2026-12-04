@@ -114,6 +114,13 @@ function makePass(data) {
 
 // ---------- the form ----------
 const INTEREST = [['🤔', 'Just looking'], ['🙂', 'Maybe'], ['🔥', 'Yes, I want to join!']];
+// "What did you love most?" → the course it points to (index into CONFIG.courses) and the title on the pass
+const LOVES = [
+  { id: 'design', e: '🎯', l: 'Design', role: 'Game Designer', course: 1 },
+  { id: 'art', e: '🎨', l: 'Art', role: 'Game Artist', course: 1 },
+  { id: 'code', e: '💻', l: 'Coding', role: 'Game Programmer', course: 0 },
+  { id: 'vr', e: '🥽', l: 'VR', role: 'VR Game Maker', course: 2 },
+];
 
 export async function leadFlow(game) {
   clearWorld();
@@ -129,7 +136,9 @@ export async function leadFlow(game) {
   frame(new THREE.Vector3(0, 0.9, 0), 2.0, { height: 0.05, minDist: 6 });
   burst(new THREE.Vector3(0, 3, 0), { color: [BRAND.red, 0xffc107, 0xffffff], n: 30, speed: 6, confetti: true, life: 1.6, gravity: 5 });
 
-  const roleCourse = CONFIG.courses.find((c) => c.startsWith(game.role.course.split(' (')[0])) || CONFIG.courses[0];
+  const notSure = CONFIG.courses[CONFIG.courses.length - 1];
+  let love = LOVES.find((x) => x.id === prev.love) || null;
+  if (love) { passData.role = love.role; pass.userData.redraw(passData); }
   const el = show(`
     <div class="sheet">
       <div class="sheet-grip"></div>
@@ -140,7 +149,10 @@ export async function leadFlow(game) {
         <label>WhatsApp number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number" value="${esc(prev.phone || '')}"></label>
         <label>City<input name="city" required autocomplete="address-level2" placeholder="Your city" value="${esc(prev.city || '')}"></label>
         <label>You are in<select name="qualification" required><option value="">Choose…</option>${CONFIG.qualifications.map((q) => `<option ${prev.qualification === q ? 'selected' : ''}>${esc(q)}</option>`).join('')}</select></label>
-        <label>Course you like<select name="course" required>${CONFIG.courses.map((c) => `<option ${(prev.course || roleCourse) === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <div class="field"><span class="flabel">What did you love most?</span>
+          <div class="emojis loves">${LOVES.map((x) => `<button type="button" class="emo love ${love === x ? 'on' : ''}" data-id="${x.id}"><span>${x.e}</span><small>${x.l}</small></button>`).join('')}</div>
+        </div>
+        <label>Course you like<select name="course" required>${CONFIG.courses.map((c) => `<option ${(prev.course || notSure) === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
         <div class="field"><span class="flabel">Do you want to join?</span>
           <div class="emojis">${INTEREST.map(([e, l], i) => `<button type="button" class="emo ${prev.interest === i + 1 ? 'on' : ''}" data-v="${i + 1}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
         </div>
@@ -154,7 +166,13 @@ export async function leadFlow(game) {
   const form = el.querySelector('form');
   const err = el.querySelector('.err');
   let interest = prev.interest > 3 ? 0 : (prev.interest || 0);
-  el.querySelectorAll('.emo').forEach((b) => onTap(b, () => { interest = +b.dataset.v; el.querySelectorAll('.emo').forEach((x) => x.classList.toggle('on', x === b)); }));
+  el.querySelectorAll('.emo:not(.love)').forEach((b) => onTap(b, () => { interest = +b.dataset.v; el.querySelectorAll('.emo:not(.love)').forEach((x) => x.classList.toggle('on', x === b)); }));
+  el.querySelectorAll('.love').forEach((b) => onTap(b, () => {
+    love = LOVES.find((x) => x.id === b.dataset.id);
+    el.querySelectorAll('.love').forEach((x) => x.classList.toggle('on', x === b));
+    form.elements.course.value = CONFIG.courses[love.course]; // their pick fills in the course; they can still change it
+    passData.role = love.role; pass.userData.redraw(passData);
+  }));
   form.elements.fullname.addEventListener('input', () => { passData.name = form.elements.fullname.value.trim(); pass.userData.redraw(passData); });
 
   const cleanPhone = (v) => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
@@ -169,6 +187,7 @@ export async function leadFlow(game) {
       if (!/^[6-9]\d{9}$/.test(phone)) problems.push('a 10-digit WhatsApp number');
       if (!city) problems.push('your city');
       if (!f.qualification.value) problems.push('what you are studying now');
+      if (!love) problems.push('what you loved most');
       if (!interest) problems.push('if you want to join');
       if (!f.consent.checked) problems.push('the tick box so we can contact you');
       if (problems.length) { err.textContent = `Please add ${problems.join(', ')}.`; sfx.bad(); vibrate(40); return; }
@@ -182,10 +201,10 @@ export async function leadFlow(game) {
         leadId: prev.leadId || `${myRef()}-${Date.now().toString(36)}`,
         ts: new Date().toISOString(),
         name, phone, email: '', city,
-        qualification: f.qualification.value, course: f.course.value,
+        qualification: f.qualification.value, course: f.course.value, love: love.id, loveLabel: love.l,
         interest, interestLabel: INTEREST[interest - 1][1], joinWhen: '',
         parentPhone: '', consent: true,
-        score: Math.round(game.score), rank: game.rank.title, role: game.role.name, gameName: game.gameName, genre: game.genre,
+        score: Math.round(game.score), rank: game.rank.title, role: love.role, gameName: game.gameName, genre: game.genre,
         levels: game.levels, playSeconds: game.playSeconds, plays: game.plays,
         ref: myRef(), referredBy: localStorage.getItem(LS.from) || '',
         utm_source: p.get('utm_source') || '', utm_medium: p.get('utm_medium') || '', utm_campaign: p.get('utm_campaign') || '',

@@ -108,6 +108,28 @@ export const CONFIG = {
     src: 'Numbers: Newzoo, Gower Street, IFPI, Lumikai (2025)',
   },
 
+  // ---- The journey: every game needs these people ---------------------
+  // Each chapter: the role, why a game needs it, the task, and the skills
+  // the student will learn at Backstage Pass (shown on "Skill unlocked").
+  chapters: [
+    { id: 'design', role: 'Game Designer', emoji: '🎯', need: 'Every game needs a designer', what: 'Designers plan the levels, the rules and the fun.', task: 'Build your level: tap to drop each block.', skill: 'Game Design', learn: ['Game ideas and rules', 'Level design', 'Making games fun to play'] },
+    { id: 'art', role: 'Game Artist', emoji: '🎨', need: 'Every game needs an artist', what: 'Artists create how everything in the game looks.', task: 'Paint the hero of your game.', skill: 'Game Art', learn: ['Drawing, on paper and digital', '3D models and textures', 'Animation'] },
+    { id: 'code', role: 'Game Programmer', emoji: '💻', need: 'Every game needs a programmer', what: 'Programmers write the code that makes it all work.', task: 'Tap the bugs 🐞 to fix your game.<br>Don\'t tap the green ✅.', skill: 'Programming', learn: ['Coding and computer science', 'Game engines like Unity', 'Finding and fixing bugs'] },
+    { id: 'test', role: 'Game Tester', emoji: '🎮', need: 'Every game needs testing', what: 'Now play your own game before the world does.', task: 'Swipe left or right.<br>Grab the ⭐ and dodge the bugs.', skill: 'Playtesting & Teamwork', learn: ['Testing games with players', 'Working with artists and coders', 'Making your game better'] },
+    { id: 'launch', role: 'Launch Day', emoji: '🚀', need: 'Every game needs a launch', what: 'Time to release your game to the world.', task: 'Tap as fast as you can to launch!', skill: 'Publishing', learn: ['Releasing real games', 'Building your portfolio', '100% placement support'] },
+  ],
+  // ---- Launch Day · how big the games business is (shown on the store page) ----
+  industry: {
+    title: 'Games earn more than movies and music put together 💰',
+    bars: [
+      { name: 'Games', value: 201.6, show: '$202B' },
+      { name: 'Movies', value: 33.6, show: '$34B' },
+      { name: 'Music', value: 31.7, show: '$32B' },
+    ],
+    src: 'Yearly sales, 2025 · Newzoo, Gower Street, IFPI',
+  },
+  promise: "You'll learn it hands-on at Backstage Pass, from mentors with 10+ years in the games industry.",
+
   // ---- Year 4 · Two paths (edit freely) -------------------------------
   compare: [
     { other: 'Learn from books', bsp: 'Learn from game industry experts' },

@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = '';
 
 const LEAD_HEADERS = [
-  'Received at', 'Name', 'Mobile', 'Email', 'City', 'Studying now', 'Course', 'Interest (1-3)', 'Interest',
+  'Received at', 'Name', 'Mobile', 'Email', 'City', 'Studying now', 'Course', 'Loved most', 'Interest (1-3)', 'Interest',
   'Join when', "Parent's mobile", 'Score', 'Rank', 'Role played', 'Game name', 'Genre', 'Level scores',
   'Play time (s)', 'Times played', 'Player code', 'Referred by (code)', 'utm_source', 'utm_medium',
   'utm_campaign', 'Device', 'Lead ID',
@@ -29,7 +29,7 @@ function doPost(e) {
       sheet_(ss, 'Plays', PLAY_HEADERS).appendRow([new Date(), clean_(d.event), num_(d.score), clean_(d.ref), clean_(d.from), clean_(d.utm_source)]);
     } else if (d.type === 'lead') {
       sheet_(ss, 'Leads', LEAD_HEADERS).appendRow([
-        new Date(), clean_(d.name), text_(d.phone), clean_(d.email), clean_(d.city), clean_(d.qualification), clean_(d.course),
+        new Date(), clean_(d.name), text_(d.phone), clean_(d.email), clean_(d.city), clean_(d.qualification), clean_(d.course), clean_(d.loveLabel),
         num_(d.interest), clean_(d.interestLabel), clean_(d.joinWhen), text_(d.parentPhone), num_(d.score), clean_(d.rank),
         clean_(d.role), clean_(d.gameName), clean_(d.genre), clean_(d.levels), num_(d.playSeconds), num_(d.plays),
         clean_(d.ref), clean_(d.referredBy), clean_(d.utm_source), clean_(d.utm_medium), clean_(d.utm_campaign),
@@ -37,7 +37,7 @@ function doPost(e) {
       ]);
       if (NOTIFY_EMAIL && Number(d.interest) >= 3) {
         MailApp.sendEmail(NOTIFY_EMAIL, `🔥 New hot lead: ${clean_(d.name)} (${clean_(d.city)})`,
-          `${clean_(d.name)} · ${clean_(d.phone)} · ${clean_(d.email)}\n${clean_(d.course)}\nInterest: ${clean_(d.interestLabel)} · Join: ${clean_(d.joinWhen)}\nScore ${num_(d.score)} (${clean_(d.rank)})`);
+          `${clean_(d.name)} · ${clean_(d.phone)} · ${clean_(d.email)}\n${clean_(d.course)} · loved ${clean_(d.loveLabel)}\nInterest: ${clean_(d.interestLabel)} · Join: ${clean_(d.joinWhen)}\nScore ${num_(d.score)} (${clean_(d.rank)})`);
       }
     }
     return ContentService.createTextOutput('ok');

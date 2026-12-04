@@ -242,7 +242,7 @@ export function label(text, opts = {}) {
 // ---------- low-poly models ----------
 const SKINS = [0xc68e64, 0xe0ac80, 0x8d5a3b, 0xf1c6a0, 0xa86f4c];
 
-export function makeCharacter({ hoodie = BRAND.blue, skin = SKINS[0], hair = 0x1a1210, prop = null, pants = 0x2a2d3a } = {}) {
+export function makeCharacter({ hoodie = BRAND.blue, skin = SKINS[0], hair = 0x1a1210, prop = null, pants = 0x2a2d3a, shoes = 0xf5f5f5 } = {}) {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -252,7 +252,7 @@ export function makeCharacter({ hoodie = BRAND.blue, skin = SKINS[0], hair = 0x1
   const mkLeg = (x) => {
     const pivot = new THREE.Group(); pivot.position.set(x, 0.78, 0);
     const leg = mesh(legGeo, P, 0, -0.33, 0); pivot.add(leg);
-    const shoe = mesh(new THREE.BoxGeometry(0.26, 0.14, 0.38), mat(0xf5f5f5), 0, -0.68, 0.06); pivot.add(shoe);
+    const shoe = mesh(new THREE.BoxGeometry(0.26, 0.14, 0.38), mat(shoes), 0, -0.68, 0.06); pivot.add(shoe);
     body.add(pivot); return pivot;
   };
   const legL = mkLeg(-0.17), legR = mkLeg(0.17);

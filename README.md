@@ -19,8 +19,8 @@ build their own game, launch it, and at the end claim a personalised **Backstage
 | Results | Score, rank, stars per year, "challenge a friend" | Replay to beat the score |
 | Claim your pass | A 3D lanyard pass with their name, filled in live as they type, plus the form | Lead goes to your Google Sheet; buttons for WhatsApp, Call, Apply |
 
-**The form asks for:** name, mobile (WhatsApp), email (optional), city, what they study now, course, how interested they are
-(5 levels from "Just curious" to "Ready to apply"), when they want to join, parent's mobile (optional), and consent to be contacted.
+**The form asks for:** name, WhatsApp number, city, what they study now, course (pre-filled from their pick),
+"Do you want to join?" (Just looking / Maybe / Yes, I want to join!), and consent to be contacted.
 It also records score, rank, role, play time, how many times they played, and who referred them.
 
 ---
@@ -31,7 +31,7 @@ Leads only reach you once this is done. Until then, they are only stored on the 
 
 1. Create a new Google Sheet (e.g. "PLAYER → MAKER leads") with the admissions team's Google account.
 2. **Extensions → Apps Script**. Delete what's there, paste everything from [google-sheet/Code.gs](google-sheet/Code.gs), and click **Save**.
-3. Optional: put an email address in `NOTIFY_EMAIL` to get an email for every hot lead (interest 4 or 5).
+3. Optional: put an email address in `NOTIFY_EMAIL` to get an email for every student who answers "Yes, I want to join!".
 4. **Deploy → New deployment →** gear icon **→ Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**

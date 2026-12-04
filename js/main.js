@@ -1,6 +1,6 @@
 // PLAYER → MAKER · game flow
 import { initEngine, E, THREE, frame, snapCamera, makeCharacter, setMode, makeGameBox, makeController, showStage, clearWorld, GENRES, randomGameName, burst, BRAND } from './engine.js';
-import { show, hide, onTap, hud, banner, countdown, wipe, esc, stars, countUp, $ } from './ui.js';
+import { show, hide, onTap, hud, countdown, wipe, esc, stars, countUp, $ } from './ui.js';
 import { initAudio, startMusic, sfx, toggleMute, isMuted } from './audio.js';
 import { CONFIG } from './config.js';
 import * as Market from './levels/market.js';
@@ -8,17 +8,17 @@ import * as Bugs from './levels/bugs.js';
 import * as Stack from './levels/stack.js';
 import * as Run from './levels/run.js';
 import * as Launch from './levels/launch.js';
-import { leadFlow, flushPending, shareGame, savedLead, track } from './lead.js';
+import { leadFlow, flushPending, savedLead, track } from './lead.js';
 
 const params = new URLSearchParams(location.search);
 if (params.get('ref')) localStorage.setItem('bp_from', params.get('ref').slice(0, 12));
 const challenge = parseInt(params.get('vs') || '0', 10) || 0;
 
 const RANKS = [
-  { min: 7500, title: 'Industry Legend 👑', short: 'LEGEND' },
-  { min: 5500, title: 'Studio Founder 🚀', short: 'FOUNDER' },
-  { min: 3200, title: 'Indie Hero ⚡', short: 'INDIE HERO' },
-  { min: 0, title: 'Rookie Dev 🌱', short: 'ROOKIE' },
+  { min: 7000, title: 'Game Legend 👑', short: 'LEGEND' },
+  { min: 5000, title: 'Studio Boss 🚀', short: 'STUDIO BOSS' },
+  { min: 3000, title: 'Game Maker ⚡', short: 'GAME MAKER' },
+  { min: 0, title: 'Beginner 🌱', short: 'BEGINNER' },
 ];
 const rankFor = (s) => RANKS.find((r) => s >= r.min);
 
@@ -34,12 +34,13 @@ const ctx = {
   starsSoFar: () => S.results.reduce((a, r) => a + r.stars, 0),
 };
 
+// One emoji, one title, one instruction per level. Nothing else.
 const LEVELS = [
-  { mod: Market, step: 'Y1', kicker: 'YEAR 1', title: 'THE BIG MONEY', sub: 'How big is the games industry, really?', how: ['💰 Guess HIGHER or LOWER', '🔥 Streaks score more', '📊 Real 2025 numbers'], tip: 'Before you build a game, know the business you are walking into.', timed: false },
-  { mod: Bugs, step: 'Y2', kicker: 'YEAR 2', title: 'CODE IT', sub: 'Your game has bugs. Fix them fast.', how: ['🐞 Tap bugs to fix them', '✅ Never tap a feature', '⏱ 25 seconds'], tip: 'Real studios ship games, not exam papers. You learn by building.', timed: true, bonus: 'bugs' },
-  { mod: Stack, step: 'Y3', kicker: 'YEAR 3', title: 'BUILD THE WORLD', sub: 'Stack the floors of your game world.', how: ['👆 Tap to drop each floor', '🎯 Perfect drops keep it wide', '🏗 Build as high as you can'], tip: 'Artists and coders build the same game side by side, like a real studio.', timed: true, bonus: 'stack' },
-  { mod: Run, step: 'Y4', kicker: 'YEAR 4', title: 'CHOOSE YOUR PATH', sub: 'Grab what builds a career. Dodge what wastes 4 years.', how: ['👈 👉 Swipe or tap to switch lanes', '🎮 Grab mentors, jams, portfolio', '🧱 Dodge the walls'], tip: 'A portfolio of finished games opens studio doors. A marksheet alone doesn\'t.', timed: true, bonus: 'run' },
-  { mod: Launch, step: '🚀', kicker: 'GRADUATION', title: 'LAUNCH DAY', sub: 'Ship your game to the world.', how: ['👆 Tap like crazy to build hype', '🚀 Watch it launch', '📈 Count your downloads'], tip: 'Every hit game started as someone\'s student project.', timed: false },
+  { mod: Market, step: '1', kicker: 'YEAR 1 OF 4', emoji: '💰', title: 'Money Quiz', how: 'How big is the games business? Guess <b>MORE</b> or <b>LESS</b>.', timed: false },
+  { mod: Bugs, step: '2', kicker: 'YEAR 2 OF 4', emoji: '🐞', title: 'Fix the Bugs', how: 'Tap the bugs 🐞 to fix your game.<br>Don\'t tap the green ✅.', timed: true },
+  { mod: Stack, step: '3', kicker: 'YEAR 3 OF 4', emoji: '🏗️', title: 'Build Your World', how: 'Tap to drop each block.<br>Stack it as high as you can.', timed: true },
+  { mod: Run, step: '4', kicker: 'YEAR 4 OF 4', emoji: '🏃', title: 'Run to the Top', how: 'Swipe left or right.<br>Grab the gold 💎. Dodge the walls.', timed: true },
+  { mod: Launch, step: '🚀', kicker: 'FINAL STEP', emoji: '🚀', title: 'Launch Your Game', how: 'Tap as fast as you can to launch your game!', timed: false },
 ];
 
 // ---------------- boot ----------------
@@ -94,16 +95,15 @@ async function titleScreen() {
   const lead = savedLead();
   const el = show(`
     <div class="title-wrap">
-      <div class="brand"><span class="bp-logo">BACKSTAGE<b>PASS</b></span><small>Institute of Gaming · Since 2010</small></div>
+      <div class="brand"><span class="bp-logo">BACKSTAGE<b>PASS</b></span><small>India's gaming college</small></div>
       <div class="title-mid">
         ${challenge ? `<div class="challenge">⚔️ A friend scored <b>${challenge.toLocaleString('en-IN')}</b>. Can you beat it?</div>` : ''}
         <h1 class="logo">PLAYER<span>→</span>MAKER</h1>
-        <p class="tag">4 years. 1 game. <b>Can you ship a hit?</b></p>
+        <p class="tag">Make your own video game<br><b>in 3 minutes 🎮</b></p>
       </div>
       <div class="title-bottom">
         <button class="btn primary big play">▶ PLAY</button>
-        <div class="meta">⏱ 3 minutes · 🔊 sound on${S.best ? ` · 🏆 best ${S.best.toLocaleString('en-IN')}` : ''}${lead ? ` · 🎟 ${esc(lead.name.split(' ')[0])}` : ''}</div>
-        <div class="statrow">${CONFIG.stats.map((s) => `<div><b>${esc(s.n)}</b><span>${esc(s.l)}</span></div>`).join('')}</div>
+        <div class="meta">${S.best ? `🏆 Your best: ${S.best.toLocaleString('en-IN')}` : '🔊 Turn your sound on'}</div>
       </div>
     </div>`, 'title');
   await new Promise((r) => onTap(el.querySelector('.play'), r));
@@ -135,18 +135,17 @@ async function chooseRole() {
   frame(new THREE.Vector3(0, -0.2, 0), 3.3, { height: 0.12, minDist: 8 });
 
   const el = show(`
-    <div class="top-head"><div class="kicker">STEP 1 OF 2</div><h2>Who are you?</h2></div>
+    <div class="top-head"><h2>What do you love most?</h2></div>
     <div class="role-bottom">
-      <div class="tabs">${CONFIG.roles.map((r, i) => `<button class="tab" data-i="${i}">${r.emoji}<span>${esc(r.name.replace('The ', ''))}</span></button>`).join('')}</div>
+      <div class="tabs">${CONFIG.roles.map((r, i) => `<button class="tab" data-i="${i}">${r.emoji}<span>${esc(r.short)}</span></button>`).join('')}</div>
       <div class="role-card"></div>
-      <button class="btn primary big go">Choose ▶</button>
+      <button class="btn primary big go">Next ▶</button>
     </div>`, 'role');
   const card = el.querySelector('.role-card');
   const paint = () => {
     const r = CONFIG.roles[sel];
     el.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('on', i === sel));
-    card.innerHTML = `<h3>${r.emoji} ${esc(r.name)}</h3><p>${esc(r.line)}</p><div class="course">🎓 ${esc(r.course)}</div><div class="bonus-line">⭐ Bonus ×1.25 in ${esc(r.bonusLabel)}</div>`;
-    el.querySelector('.go').textContent = `Play as ${r.name.replace('The ', '')} ▶`;
+    card.innerHTML = `<p>${esc(r.line)}</p><div class="course">🎓 ${esc(r.course)}</div>`;
     setMode(chars[sel], 'wave'); chars.forEach((c, i) => i !== sel && setMode(c, 'idle'));
   };
   el.querySelectorAll('.tab').forEach((t) => onTap(t, () => { sel = +t.dataset.i; paint(); }));
@@ -180,11 +179,12 @@ async function nameGame() {
   frame(new THREE.Vector3(0, 0.9, 0), 2.4, { height: 0.1, minDist: 7 });
 
   const el = show(`
-    <div class="top-head"><div class="kicker">STEP 2 OF 2</div><h2>Name your first game</h2></div>
+    <div class="top-head"><h2>What game will you make?</h2></div>
     <div class="name-bottom">
       <div class="genres">${Object.entries(GENRES).map(([k, g]) => `<button class="chip g" data-k="${k}">${g.emoji} ${g.label}</button>`).join('')}</div>
+      <div class="name-label">Your game's name (tap to change)</div>
       <div class="name-row"><input class="gname" maxlength="24" value="${esc(S.gameName)}" aria-label="Game name"><button class="btn dice" aria-label="New name">🎲</button></div>
-      <button class="btn primary big go">Start Year 1 ▶</button>
+      <button class="btn primary big go">Start ▶</button>
     </div>`, 'namegame');
   const input = el.querySelector('.gname');
   const redraw = () => { box.userData.redraw(S.gameName || 'My Game', S.genre); };
@@ -211,16 +211,13 @@ async function intro(L, i) {
   E.updaters.add(anim);
   frame(new THREE.Vector3(0, -0.5, 0), 2.3, { height: 0.15, minDist: 6 });
   hud.step(i);
-  await banner(L.kicker, L.title, L.sub);
-  const hasBonus = L.bonus && S.role.bonus === L.bonus;
   const el = show(`
     <div class="card intro">
       <div class="kicker">${L.kicker}</div>
+      <div class="intro-emoji">${L.emoji}</div>
       <h2>${L.title}</h2>
-      <ul class="how">${L.how.map((x) => `<li>${x}</li>`).join('')}</ul>
-      ${hasBonus ? `<div class="bonus-line">⭐ ${esc(S.role.name)} bonus: ×1.25 points here</div>` : ''}
-      <div class="mentor"><span class="av">🧑‍🏫</span><p>${esc(L.tip)}<small>Mentor tip · industry veterans with 10+ years</small></p></div>
-      <button class="btn primary big go">${L.timed ? 'Ready!' : 'Let\'s go ▶'}</button>
+      <p class="how1">${L.how}</p>
+      <button class="btn primary big go">Start ▶</button>
     </div>`, 'bottom');
   await new Promise((r) => onTap(el.querySelector('.go'), r));
   await hide();
@@ -230,11 +227,11 @@ async function intro(L, i) {
 async function levelResult(L, res) {
   const el = show(`
     <div class="card result">
-      <div class="kicker">${L.kicker} · ${L.title}</div>
+      <div class="kicker">${L.title} · done!</div>
       <div class="big-stars">${stars(res.stars)}</div>
       <div class="pts">+${Math.round(res.score).toLocaleString('en-IN')}</div>
       <div class="detail">${esc(res.detail)}</div>
-      <button class="btn primary go">Continue ▶</button>
+      <button class="btn primary go">Next ▶</button>
     </div>`, 'center');
   sfx.good();
   await new Promise((r) => onTap(el.querySelector('.go'), r));
@@ -282,19 +279,15 @@ async function results() {
   const beat = challenge ? (total > challenge ? `<div class="challenge win">⚔️ You beat your friend's ${challenge.toLocaleString('en-IN')}!</div>` : `<div class="challenge">⚔️ Your friend scored ${challenge.toLocaleString('en-IN')}. Try again?</div>`) : '';
   const el = show(`
     <div class="card final">
-      <div class="kicker">${newBest ? '🏆 NEW BEST SCORE' : 'YOUR 4 YEARS'}</div>
+      <div class="kicker">${newBest ? '🏆 NEW BEST SCORE' : 'YOUR SCORE'}</div>
       <div class="total">0</div>
       <div class="rank">${rank.title}</div>
       ${beat}
-      <div class="lv">${S.results.map((r) => `<div class="lvr"><span>${esc(r.key)}</span>${stars(r.stars)}<b>${Math.round(r.score).toLocaleString('en-IN')}</b></div>`).join('')}</div>
-      <button class="btn primary big claim">${lead ? '🎟 Update my Backstage Pass' : '🎟 Claim my free Backstage Pass'}</button>
-      <div class="row2">
-        <button class="btn ghost share">⚔️ Challenge a friend</button>
-        <button class="btn ghost again">↻ Play again</button>
-      </div>
+      <p class="final-line">You just made and launched a game.<br><b>Want to do it for real?</b></p>
+      <button class="btn primary big claim">${lead ? '🎟 Update my free pass' : '🎟 Get my free Backstage Pass'}</button>
+      <button class="btn ghost again">↻ Play again</button>
     </div>`, 'center scroll');
   countUp(el.querySelector('.total'), total, 1400);
-  onTap(el.querySelector('.share'), () => shareGame(total, S.gameName));
   const choice = await new Promise((r) => {
     onTap(el.querySelector('.claim'), () => r('claim'));
     onTap(el.querySelector('.again'), () => r('again'));

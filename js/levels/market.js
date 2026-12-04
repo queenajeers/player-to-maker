@@ -67,9 +67,10 @@ export async function play(ctx) {
   const anim = (dt) => hero.userData.animate(dt);
   E.updaters.add(anim);
 
-  const lblL = label('', { scale: 1.0, size: 76 }); const lblR = label('?', { scale: 1.0, size: 76, color: '#ffc107' });
+  // each tower carries its name and value in 3D
+  const lblL = label('', { scale: 1.3, size: 64, h: 200 }); const lblR = label('', { scale: 1.3, size: 64, h: 200 });
   E.world.add(lblL, lblR);
-  frame(new THREE.Vector3(0, 3.3, 0), 3.4, { height: 0.18, minDist: 9 });
+  frame(new THREE.Vector3(0, 3.0, 0), 3.4, { height: 0.18, minDist: 9 });
 
   let score = 0, streak = 0, correct = 0;
   for (let r = 0; r < rounds.length; r++) {
@@ -78,53 +79,38 @@ export async function play(ctx) {
     const nK = Math.max(2, Math.round((R0.known.value / max) * MAXC));
     const nH = Math.max(2, Math.round((R0.hidden.value / max) * MAXC));
     L.clear(); R.clear();
-    lblR.userData.set('?', { color: '#ffc107' });
-    lblR.position.set(1.75, 0.8, 0);
-    lblL.userData.set(fmtVal(R0.known));
-    const posLbl = () => { lblL.position.set(-1.75, L.top() + 0.6, 0); };
+    lblR.userData.set(`${R0.hidden.name}\n?`, { color: '#ffc107' });
+    lblR.position.set(1.75, 1.0, 0);
+    lblL.userData.set(`${R0.known.name}\n${R0.known.show}`);
+    const posLbl = () => { lblL.position.set(-1.75, L.top() + 0.9, 0); };
     L.onCoin = posLbl;
     setMode(hero, 'idle');
 
     const el = show(`
       <div class="q-top">
-        <div class="round-tag">ROUND ${r + 1}/${rounds.length}${streak > 1 ? ` · 🔥 ${streak} streak` : ''}</div>
-        <div class="vs">
-          <div class="side left"><b>${esc(R0.known.label)}</b><small>${esc(R0.known.sub || '')}</small><em>${fmtVal(R0.known)}</em>${R0.known.money ? `<i>${inr(R0.known.value)}</i>` : ''}</div>
-          <div class="vsx">VS</div>
-          <div class="side right"><b>${esc(R0.hidden.label)}</b><small>${esc(R0.hidden.sub || '')}</small><em class="q">?</em></div>
-        </div>
+        <div class="round-tag">QUESTION ${r + 1} OF ${rounds.length}</div>
+        <div class="question">${R0.q}</div>
       </div>
       <div class="q-bottom">
-        <div class="ask">Is <b>${esc(R0.hidden.label)}</b> higher or lower?</div>
-        <div class="hl"><button class="btn hi">▲ HIGHER</button><button class="btn lo">▼ LOWER</button></div>
+        <div class="hl"><button class="btn hi">▲ MORE</button><button class="btn lo">▼ LESS</button></div>
       </div>`, 'market');
     const choiceP = new Promise((res) => {
-      onTap(el.querySelector('.hi'), () => res('higher'));
-      onTap(el.querySelector('.lo'), () => res('lower'));
+      onTap(el.querySelector('.hi'), () => res('more'));
+      onTap(el.querySelector('.lo'), () => res('less'));
     });
     await L.build(nK, 0.012);
     posLbl();
     const choice = await choiceP;
-    el.querySelectorAll('.hl .btn').forEach((b) => { b.disabled = true; b.classList.toggle('picked', b.classList.contains(choice === 'higher' ? 'hi' : 'lo')); });
+    el.querySelectorAll('.hl .btn').forEach((b) => { b.disabled = true; b.classList.toggle('picked', b.classList.contains(choice === 'more' ? 'hi' : 'lo')); });
 
-    // reveal: build the hidden tower with a ticking count
-    const em = el.querySelector('.side.right em');
-    em.classList.remove('q');
-    R.onCoin = (n) => {
-      sfx.tick(n);
-      const v = (n / nH) * R0.hidden.value;
-      const txt = R0.hidden.money ? `$${v.toFixed(1)}B` : `${Math.round(v)}${R0.hidden.unit || ''}`;
-      em.textContent = txt; lblR.userData.set(txt, { color: '#ffffff' });
-      lblR.position.set(1.75, R.top() + 0.6, 0);
-    };
+    // reveal: the hidden tower grows
+    R.onCoin = (n) => { sfx.tick(n); lblR.position.set(1.75, R.top() + 0.9, 0); };
     await R.build(nH, Math.min(0.06, 1.1 / nH));
-    em.textContent = fmtVal(R0.hidden);
-    if (R0.hidden.money) el.querySelector('.side.right').insertAdjacentHTML('beforeend', `<i>${inr(R0.hidden.value)}</i>`);
-    lblR.userData.set(fmtVal(R0.hidden), { color: '#ffffff' });
+    lblR.userData.set(`${R0.hidden.name}\n${R0.hidden.show}`, { color: '#ffffff' });
 
     const ok = choice === R0.answer;
     if (ok) {
-      const pts = 200 + streak * 50;
+      const pts = 300 + streak * 50;
       streak++; correct++; score += pts; ctx.addScore(pts);
       sfx.good(); vibrate(20);
       centerPop(`+${pts}`, 'good');
@@ -133,16 +119,14 @@ export async function play(ctx) {
     } else {
       streak = 0;
       sfx.bad(); vibrate(60); shake(0.35);
-      centerPop(`It's ${R0.answer.toUpperCase()}`, 'bad');
       setMode(hero, 'idle');
     }
 
     const bottom = el.querySelector('.q-bottom');
     bottom.innerHTML = `
-      <div class="verdict ${ok ? 'ok' : 'no'}">${ok ? '✔ Correct!' : '✘ Not quite'}</div>
-      <div class="fact">${esc(R0.fact)}</div>
-      <div class="src">Source: ${esc(R0.src)}</div>
-      <button class="btn primary next">${r === rounds.length - 1 ? 'See the big picture ▶' : 'Next ▶'}</button>`;
+      <div class="verdict ${ok ? 'ok' : 'no'}">${ok ? '✔ Correct!' : `✘ It's ${R0.answer.toUpperCase()}`}</div>
+      <div class="fact">${esc(R0.reveal)}</div>
+      <button class="btn primary next">Next ▶</button>`;
     await new Promise((res) => onTap(bottom.querySelector('.next'), res));
     await hide();
   }
@@ -155,16 +139,15 @@ export async function play(ctx) {
   const W = CONFIG.marketWrap;
   const el = show(`
     <div class="card wrap">
-      <div class="kicker">YEAR 1 COMPLETE · ${correct}/${rounds.length} correct</div>
+      <div class="kicker">${correct} OF ${rounds.length} CORRECT</div>
       <h2>${esc(W.title)}</h2>
-      <div class="statlist">${W.lines.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div>
       <p class="note">${esc(W.note)}</p>
-      <div class="src">Sources: ${esc(W.src)}</div>
-      <button class="btn primary next">Start Year 2 ▶</button>
+      <div class="src">${esc(W.src)}</div>
+      <button class="btn primary big next">Next ▶</button>
     </div>`, 'center');
   await new Promise((res) => onTap(el.querySelector('.next'), res));
   await hide();
   E.updaters.delete(anim);
   L.dispose(); R.dispose();
-  return { score, stars: correct >= 5 ? 3 : correct >= 3 ? 2 : 1, detail: `${correct}/${rounds.length} correct` };
+  return { score, stars: correct >= 4 ? 3 : correct >= 2 ? 2 : 1, detail: `${correct} of ${rounds.length} correct` };
 }

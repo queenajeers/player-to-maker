@@ -6,8 +6,8 @@ import { CONFIG } from '../config.js';
 
 const LANES = [-1.8, 0, 1.8];
 const DURATION = 28;
-const GOOD = [['🎮', 'Shipped game'], ['🧑‍🏫', 'Industry mentor'], ['📁', 'Portfolio piece'], ['⚡', 'Game jam'], ['🏢', 'Studio visit'], ['🏆', 'Award']];
-const BAD = ['THEORY\nONLY', 'NO\nPORTFOLIO', 'OUTDATED\nSYLLABUS', 'ZERO\nPROJECTS', 'NO\nMENTOR'];
+const GOOD = [['🎮', 'Your game'], ['🧑‍🏫', 'Mentor'], ['📁', 'Portfolio'], ['🏆', 'Award'], ['💼', 'Job offer']];
+const BAD = ['ONLY\nTHEORY', 'NO\nPROJECTS', 'OLD\nSYLLABUS'];
 
 function roadTexture() {
   const { tex } = textCanvas((g, w, h) => {
@@ -119,8 +119,8 @@ export async function play(ctx) {
   window.addEventListener('keydown', onKey);
 
   const heartsHtml = () => `<span class="hearts">${'❤️'.repeat(hearts)}${'🖤'.repeat(3 - hearts)}</span>`;
-  hud.right(heartsHtml() + (bonus > 1 ? '<span class="bonus">XR ×1.25</span>' : ''));
-  hud.mid('<span class="combo">📁 0 collected</span>');
+  hud.right(heartsHtml());
+  hud.mid('<span class="combo">💎 0</span>');
 
   const anim = (dt) => hero.userData.animate(dt);
   E.updaters.add(anim);
@@ -166,14 +166,14 @@ export async function play(ctx) {
             floatText(s.x, s.y, `${it.emo} +${pts}`, 'gold');
             burst(it.m.position.clone().add(new THREE.Vector3(0, 0.6, 0)), { color: [0xffc23a, 0xffffff], n: 12, speed: 4 });
             E.world.remove(it.m); items.splice(i, 1);
-            hud.mid(`<span class="combo">📁 ${got} collected</span>`);
+            hud.mid(`<span class="combo">💎 ${got}</span>`);
             continue;
           } else if (inv <= 0) {
             hearts--; inv = 1.1;
             sfx.bad(); vibrate(90); shake(0.6);
             centerPop('OUCH!', 'bad');
             document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 250);
-            hud.right(heartsHtml() + (bonus > 1 ? '<span class="bonus">XR ×1.25</span>' : ''));
+            hud.right(heartsHtml());
           }
         }
         if (z > 9) { E.world.remove(it.m); items.splice(i, 1); }
@@ -200,21 +200,17 @@ export async function play(ctx) {
   await new Promise((r) => setTimeout(r, 1200));
   E.camera.fov = 50; E.camera.updateProjectionMatrix();
 
-  // the comparison
+  // the comparison: three plain rows
   const el = show(`
     <div class="card compare">
-      <div class="kicker">YEAR 4 COMPLETE · ${got} career boosts collected</div>
-      <h2>Same 4 years.<br>Two very different paths.</h2>
-      <div class="cmp-legend"><span class="o">A general degree</span><span class="b">Backstage Pass</span></div>
+      <h2>Why Backstage Pass?</h2>
+      <div class="cmp-legend"><span class="o">Other courses</span><span class="b">Backstage Pass</span></div>
       <div class="cmp">${CONFIG.compare.map((c, i) => `
-        <div class="cmp-row" style="animation-delay:${0.15 + i * 0.22}s">
-          <div class="k">${esc(c.k)}</div>
-          <div class="cells"><div class="o">${esc(c.other)}</div><div class="b">${esc(c.bsp)}</div></div>
-        </div>`).join('')}</div>
-      <button class="btn primary next">Launch Day 🚀</button>
-    </div>`, 'center scroll');
+        <div class="cmp-row cells" style="animation-delay:${0.15 + i * 0.25}s"><div class="o">${esc(c.other)}</div><div class="b">${esc(c.bsp)}</div></div>`).join('')}</div>
+      <button class="btn primary big next">Next ▶</button>
+    </div>`, 'center');
   await new Promise((r) => onTap(el.querySelector('.next'), r));
   await hide();
   E.updaters.delete(anim);
-  return { score, stars: got >= 12 && survived ? 3 : got >= 6 ? 2 : 1, detail: `${got} career boosts · ${hearts} ❤️ left` };
+  return { score, stars: got >= 12 && survived ? 3 : got >= 6 ? 2 : 1, detail: `You grabbed ${got} 💎!` };
 }

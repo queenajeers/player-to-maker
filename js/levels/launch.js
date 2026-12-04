@@ -35,9 +35,9 @@ export async function play(ctx) {
   // ---- phase 1: hype ----
   const el = show(`
     <div class="hype">
-      <div class="hype-top"><div class="kicker">LAUNCH DAY</div><h2>TAP TAP TAP!</h2><p>Build hype for <b>${esc(ctx.gameName)}</b> before it goes live.</p></div>
-      <div class="hype-meter"><i></i><span>HYPE 0%</span></div>
-      <div class="hype-hint">Tap anywhere, as fast as you can</div>
+      <div class="hype-top"><h2>TAP FAST! 👆</h2><p>Fill the bar to launch <b>${esc(ctx.gameName)}</b></p></div>
+      <div class="hype-meter"><i></i><span>0%</span></div>
+      <div class="hype-hint">Tap anywhere on the screen</div>
     </div>`, 'hype-screen');
   const meter = el.querySelector('.hype-meter i'), mlbl = el.querySelector('.hype-meter span');
   let taps = 0, started = false, done = false;
@@ -49,7 +49,7 @@ export async function play(ctx) {
     if (taps <= MAX_TAPS) ctx.addScore(pts);
     sfx.hype(taps); vibrate(8);
     meter.style.transform = `scaleX(${taps / MAX_TAPS})`;
-    mlbl.textContent = taps >= MAX_TAPS ? 'HYPE MAXED! 🔥' : `HYPE ${Math.round((taps / MAX_TAPS) * 100)}%`;
+    mlbl.textContent = taps >= MAX_TAPS ? 'FULL! 🔥' : `${Math.round((taps / MAX_TAPS) * 100)}%`;
     burst(new THREE.Vector3(rocket.position.x + rand(-0.6, 0.6), 0.3, rocket.position.z + 0.4), { color: [0xdddddd, 0xaaaaaa, 0xffffff], n: 3, speed: 2.5, gravity: -1, life: 0.9, size: 2 });
     rocket.rotation.z = rand(-1, 1) * 0.02 * (1 + taps / 10);
   };
@@ -107,15 +107,15 @@ export async function play(ctx) {
       <div class="kicker">🎉 YOUR GAME IS LIVE</div>
       <div class="store-head">
         <img class="cover" src="${cover.toDataURL()}" alt="">
-        <div><h2>${esc(ctx.gameName)}</h2><div class="dev">${esc(ctx.role.name)} · Backstage Pass student studio</div>
+        <div><h2>${esc(ctx.gameName)}</h2><div class="dev">Made by you</div>
         <div class="rating">${rating} ${stars(Math.round(Number(rating)), 5)}</div></div>
       </div>
       <div class="store-stats">
         <div><b class="dl">0</b><span>downloads</span></div>
-        <div><b class="rev">₹0</b><span>first-month revenue*</span></div>
+        <div><b class="rev">₹0</b><span>money earned</span></div>
       </div>
-      <div class="fine">*A game estimate from your score. Real launches depend on the game.</div>
-      <button class="btn primary next" disabled>How real students do it ▶</button>
+      <div class="fine">Just for fun: these numbers come from your score.</div>
+      <button class="btn primary big next" disabled>Next ▶</button>
     </div>`, 'center');
   const nx = st.querySelector('.next');
   let last = 0;
@@ -133,15 +133,12 @@ export async function play(ctx) {
   frame(new THREE.Vector3(-1.6, 1.4, 0.6), 2.0, { height: 0.25 });
   const pr = show(`
     <div class="card proof">
-      <div class="kicker">THIS IS NOT JUST A GAME</div>
-      <h2>Real students. Real games. Real awards.</h2>
-      <p>At Backstage Pass you build and finish games in mixed teams of coders, artists and designers, just like a real studio. These are games our students made:</p>
+      <h2>At Backstage Pass, students make real games 🎮</h2>
       <div class="games">${CONFIG.studentGames.map((g) => `<div class="g"><span>${g.e}</span><b>${esc(g.t)}</b></div>`).join('')}</div>
-      <div class="awards">${CONFIG.awards.map((a) => `<div class="aw">🏆 ${esc(a)}</div>`).join('')}</div>
-      <h3>Where our alumni build games</h3>
-      <div class="alumni">${CONFIG.alumni.map((a) => `<div class="al"><b>${esc(a.n)}</b><span>${esc(a.r)}</span></div>`).join('')}</div>
-      <button class="btn primary next">See my result ▶</button>
-    </div>`, 'center scroll');
+      <div class="aw">🏆 Our students won <b>Student Game of the Year</b> in India 3 times</div>
+      <div class="aw">💼 Our students now work at <b>EA Sports, Product Madness, Sumo Digital</b></div>
+      <button class="btn primary big next">See my score ▶</button>
+    </div>`, 'center');
   await new Promise((r) => onTap(pr.querySelector('.next'), r));
   await hide();
   E.updaters.delete(anim);

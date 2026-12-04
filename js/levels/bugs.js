@@ -75,7 +75,7 @@ export async function play(ctx) {
       const pen = Math.min(80, score);
       combo = 0; score -= pen; ctx.addScore(-pen);
       sfx.bad(); vibrate(70); shake(0.4);
-      floatText(sx, sy, 'That was a feature! −80', 'bad');
+      floatText(sx, sy, 'Oops! Not a bug −80', 'bad');
       e.state = 'squash'; e.t = 0;
       return;
     }
@@ -107,7 +107,7 @@ export async function play(ctx) {
   };
   canvas.addEventListener('pointerdown', onDown);
 
-  hud.right(bonus > 1 ? '<span class="bonus">Coder bonus ×1.25</span>' : '');
+  hud.right('');
   hud.mid('');
 
   await new Promise((resolve) => {
@@ -149,5 +149,5 @@ export async function play(ctx) {
   canvas.removeEventListener('pointerdown', onDown);
   live.slice().forEach(remove);
   hud.time(null); hud.mid(''); hud.right('');
-  return { score, stars: smashed >= 24 ? 3 : smashed >= 14 ? 2 : 1, detail: `${smashed} bugs fixed · best combo ${bestCombo}` };
+  return { score, stars: smashed >= 24 ? 3 : smashed >= 14 ? 2 : 1, detail: `You fixed ${smashed} bugs!` };
 }

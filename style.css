@@ -61,7 +61,7 @@ h2 { font-size: 24px; font-weight: 900; line-height: 1.15; }
 .title-mid { margin-top: 3.5vh; }
 .logo { font-size: clamp(40px, 13vw, 64px); font-weight: 900; line-height: .95; letter-spacing: -.02em; text-shadow: 0 6px 0 #8c0d13, 0 10px 40px rgba(236, 25, 35, .5); }
 .logo span { display: block; color: var(--yellow); font-size: .6em; text-shadow: none; margin: 4px 0; }
-.tag { font-size: 17px; font-weight: 600; margin: 14px 0 0; color: #e6e3ee; }
+.tag { font-size: 20px; line-height: 1.35; font-weight: 600; margin: 14px 0 0; color: #e6e3ee; }
 .tag b { color: #fff; }
 .challenge { background: rgba(255, 193, 7, .14); border: 1.5px solid var(--yellow); color: #ffe08a; border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 14px; margin-bottom: 14px; }
 .challenge.win { background: rgba(24, 194, 106, .15); border-color: var(--green); color: #9ff0c4; }
@@ -76,7 +76,7 @@ h2 { font-size: 24px; font-weight: 900; line-height: 1.15; }
 
 /* ---------- role / name ---------- */
 .top-head { text-align: center; margin-top: 6px; }
-.top-head h2 { font-size: 28px; margin-top: 4px; }
+.top-head h2 { font-size: 28px; margin-top: 4px; padding: 0 40px; }
 .role-bottom, .name-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tab { font-family: var(--font); background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .12); color: var(--txt); border-radius: 16px; padding: 10px 4px; font-size: 26px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
@@ -259,10 +259,10 @@ form label em { font-style: normal; font-weight: 600; text-transform: none; }
 form input, form select { font-family: var(--font); font-size: 16px; font-weight: 600; color: #fff; background: #0e0d14; border: 1.5px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 13px 12px; outline: none; width: 100%; -webkit-user-select: text; user-select: text; appearance: none; -webkit-appearance: none; }
 form select { background-image: linear-gradient(45deg, transparent 50%, #aaa 50%), linear-gradient(135deg, #aaa 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 12px) 55%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 30px; }
 form input:focus, form select:focus { border-color: var(--yellow); }
-.emojis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.emojis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .emo { font-family: var(--font); background: rgba(255, 255, 255, .06); border: 2px solid transparent; border-radius: 12px; padding: 8px 2px; color: var(--txt); display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-.emo span { font-size: 24px; }
-.emo small { font-size: 9.5px; font-weight: 700; line-height: 1.15; text-align: center; }
+.emo span { font-size: 28px; }
+.emo small { font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; }
 .emo.on { border-color: var(--yellow); background: rgba(255, 193, 7, .16); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
@@ -282,3 +282,30 @@ form input:focus, form select:focus { border-color: var(--yellow); }
   .card { padding: 16px; gap: 9px; }
   .statrow { display: none; }
 }
+
+/* ---------- simple, one-line screens ---------- */
+.intro { text-align: center; align-items: center; }
+.intro-emoji { font-size: 56px; line-height: 1; }
+.intro h2 { font-size: 30px; }
+.how1 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.45; color: #ecebf2; }
+.how1 b { color: var(--yellow); }
+.intro .btn { width: 100%; }
+.question { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; font-size: 18px; font-weight: 700; line-height: 1.4; text-align: center; }
+.question b { color: var(--yellow); }
+.hl .btn { font-size: 22px; min-height: 66px; }
+.name-label { font-size: 13px; font-weight: 700; color: var(--mute); text-align: center; margin-bottom: -4px; }
+.role-card p { margin: 0 0 10px; font-size: 17px; }
+.final-line { margin: 4px 0 0; font-size: 17px; line-height: 1.4; font-weight: 600; }
+.final-line b { color: #fff; }
+.final .btn { width: 100%; }
+.compare { text-align: left; }
+.compare h2 { font-size: 26px; text-align: center; }
+.cmp-legend, .cmp-row.cells { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; }
+.cmp-legend { font-size: 12px; }
+.cmp-row.cells > div { font-size: 15px; padding: 12px 10px; }
+.wrap { text-align: center; }
+.wrap h2 { font-size: 24px; }
+.proof h2 { font-size: 22px; text-align: center; }
+.aw { font-size: 14px; line-height: 1.35; padding: 10px 12px; }
+.aw b { color: var(--yellow); }
+.sheet h2 { font-size: 24px; }

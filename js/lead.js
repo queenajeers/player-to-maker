@@ -113,8 +113,7 @@ function makePass(data) {
 }
 
 // ---------- the form ----------
-const INTEREST = [['🤔', 'Just curious'], ['🙂', 'Interested'], ['😃', 'Very interested'], ['🏫', 'Want to visit campus'], ['🚀', 'Ready to apply']];
-const WHEN = ['2027 intake', '2028 intake', 'Not sure yet'];
+const INTEREST = [['🤔', 'Just looking'], ['🙂', 'Maybe'], ['🔥', 'Yes, I want to join!']];
 
 export async function leadFlow(game) {
   clearWorld();
@@ -134,38 +133,28 @@ export async function leadFlow(game) {
   const el = show(`
     <div class="sheet">
       <div class="sheet-grip"></div>
-      <div class="kicker">🎟 CLAIM YOUR BACKSTAGE PASS</div>
-      <h2>Get a free 1-on-1 career session with our admissions team</h2>
-      <p class="sub">We'll help you pick the right course, show you student games and plan your ${esc(CONFIG.intake)} application.</p>
+      <h2>Get your free Backstage Pass 🎟</h2>
+      <p class="sub">Our team will WhatsApp you and help you pick a course.</p>
       <form novalidate autocomplete="on">
         <label>Your name<input name="fullname" required maxlength="60" autocomplete="name" placeholder="First and last name" value="${esc(prev.name || '')}"></label>
-        <label>Mobile (WhatsApp)<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number" value="${esc(prev.phone || '')}"></label>
-        <div class="row2">
-          <label>Email<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" value="${esc(prev.email || '')}"></label>
-          <label>City<input name="city" required autocomplete="address-level2" placeholder="Your city" value="${esc(prev.city || '')}"></label>
-        </div>
+        <label>WhatsApp number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number" value="${esc(prev.phone || '')}"></label>
+        <label>City<input name="city" required autocomplete="address-level2" placeholder="Your city" value="${esc(prev.city || '')}"></label>
         <label>You are in<select name="qualification" required><option value="">Choose…</option>${CONFIG.qualifications.map((q) => `<option ${prev.qualification === q ? 'selected' : ''}>${esc(q)}</option>`).join('')}</select></label>
         <label>Course you like<select name="course" required>${CONFIG.courses.map((c) => `<option ${(prev.course || roleCourse) === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-        <div class="field"><span class="flabel">How interested are you?</span>
+        <div class="field"><span class="flabel">Do you want to join?</span>
           <div class="emojis">${INTEREST.map(([e, l], i) => `<button type="button" class="emo ${prev.interest === i + 1 ? 'on' : ''}" data-v="${i + 1}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
         </div>
-        <div class="field"><span class="flabel">When would you like to join?</span>
-          <div class="chips">${WHEN.map((w) => `<button type="button" class="chip ${prev.joinWhen === w ? 'on' : ''}" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
-        </div>
-        <label>Parent's mobile <em>(optional)</em><input name="parentPhone" inputmode="tel" placeholder="10-digit number" value="${esc(prev.parentPhone || '')}"></label>
         <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="consent"><input type="checkbox" name="consent" ${prev.consent ? 'checked' : ''}> <span>Backstage Pass may contact me by call, WhatsApp or email about admissions.</span></label>
+        <label class="consent"><input type="checkbox" name="consent" ${prev.consent ? 'checked' : ''}> <span>Backstage Pass can WhatsApp or call me.</span></label>
         <div class="err" role="alert"></div>
-        <button type="submit" class="btn primary big">Claim my pass 🎟</button>
-        <p class="privacy">Your details go only to the Backstage Pass admissions team.</p>
+        <button type="submit" class="btn primary big">Get my pass 🎟</button>
       </form>
     </div>`, 'lead');
 
   const form = el.querySelector('form');
   const err = el.querySelector('.err');
-  let interest = prev.interest || 0, joinWhen = prev.joinWhen || '';
+  let interest = prev.interest > 3 ? 0 : (prev.interest || 0);
   el.querySelectorAll('.emo').forEach((b) => onTap(b, () => { interest = +b.dataset.v; el.querySelectorAll('.emo').forEach((x) => x.classList.toggle('on', x === b)); }));
-  el.querySelectorAll('.chip').forEach((b) => onTap(b, () => { joinWhen = b.dataset.v; el.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); }));
   form.elements.fullname.addEventListener('input', () => { passData.name = form.elements.fullname.value.trim(); pass.userData.redraw(passData); });
 
   const cleanPhone = (v) => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
@@ -174,16 +163,13 @@ export async function leadFlow(game) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = form.elements;
-      const name = f.fullname.value.trim(), phone = cleanPhone(f.phone.value), email = f.email.value.trim(), city = f.city.value.trim();
-      const parent = cleanPhone(f.parentPhone.value);
+      const name = f.fullname.value.trim(), phone = cleanPhone(f.phone.value), city = f.city.value.trim();
       const problems = [];
       if (name.length < 2) problems.push('your name');
-      if (!/^[6-9]\d{9}$/.test(phone)) problems.push('a 10-digit mobile number');
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('a valid email (or leave it empty)');
+      if (!/^[6-9]\d{9}$/.test(phone)) problems.push('a 10-digit WhatsApp number');
       if (!city) problems.push('your city');
       if (!f.qualification.value) problems.push('what you are studying now');
-      if (!interest) problems.push('how interested you are');
-      if (parent && !/^[6-9]\d{9}$/.test(parent)) problems.push("a 10-digit parent's number (or leave it empty)");
+      if (!interest) problems.push('if you want to join');
       if (!f.consent.checked) problems.push('the tick box so we can contact you');
       if (problems.length) { err.textContent = `Please add ${problems.join(', ')}.`; sfx.bad(); vibrate(40); return; }
       err.textContent = '';
@@ -195,10 +181,10 @@ export async function leadFlow(game) {
         type: 'lead',
         leadId: prev.leadId || `${myRef()}-${Date.now().toString(36)}`,
         ts: new Date().toISOString(),
-        name, phone, email, city,
+        name, phone, email: '', city,
         qualification: f.qualification.value, course: f.course.value,
-        interest, interestLabel: INTEREST[interest - 1][1], joinWhen,
-        parentPhone: parent, consent: true,
+        interest, interestLabel: INTEREST[interest - 1][1], joinWhen: '',
+        parentPhone: '', consent: true,
         score: Math.round(game.score), rank: game.rank.title, role: game.role.name, gameName: game.gameName, genre: game.genre,
         levels: game.levels, playSeconds: game.playSeconds, plays: game.plays,
         ref: myRef(), referredBy: localStorage.getItem(LS.from) || '',
@@ -223,16 +209,11 @@ export async function leadFlow(game) {
   frame(new THREE.Vector3(0, 1.4, 0), 2.2, { height: 0.05, minDist: 6 });
   const done = show(`
     <div class="sheet done">
-      <div class="kicker">✅ PASS CLAIMED</div>
-      <h2>You're on the list, ${first}!</h2>
-      <p class="sub">Our admissions team will reach out on WhatsApp soon. Can't wait? Talk to us now:</p>
-      <a class="btn wa big" href="${wa}" target="_blank" rel="noopener">💬 Chat with a counsellor</a>
-      <div class="row2">
-        <a class="btn ghost" href="tel:${CONFIG.phone}">📞 Call us</a>
-        <a class="btn ghost" href="${CONFIG.applyUrl}" target="_blank" rel="noopener">📝 Apply now</a>
-      </div>
+      <h2>Done, ${first}! 🎉</h2>
+      <p class="sub">We'll WhatsApp you soon. Want to talk now?</p>
+      <a class="btn wa big" href="${wa}" target="_blank" rel="noopener">💬 WhatsApp us now</a>
       <button class="btn primary share">⚔️ Challenge a friend</button>
-      <button class="btn ghost again">↻ Play again to beat ${Math.round(game.score).toLocaleString('en-IN')}</button>
+      <button class="btn ghost again">↻ Play again</button>
     </div>`, 'lead');
   onTap(done.querySelector('.share'), () => shareGame(game.score, game.gameName));
   await new Promise((r) => onTap(done.querySelector('.again'), r));

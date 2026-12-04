@@ -37,21 +37,21 @@ export const CONFIG = {
   // ---- The three playable roles = the three bachelor's programs ------
   roles: [
     {
-      id: 'coder', name: 'The Coder', emoji: '💻',
+      id: 'coder', name: 'The Coder', short: 'Coding', emoji: '💻',
       course: "B.Sc in Computer Science & Game Development",
-      line: 'Write the code that makes worlds move.',
+      line: 'You write the code that makes games work.',
       hoodie: 0x2db7f5, prop: 'laptop', bonus: 'bugs', bonusLabel: 'Year 2 · Code It',
     },
     {
-      id: 'artist', name: 'The Artist', emoji: '🎨',
+      id: 'artist', name: 'The Artist', short: 'Drawing', emoji: '🎨',
       course: "B.A (Hons) in Game Art & Design",
-      line: 'Draw the worlds players fall in love with.',
+      line: 'You draw the characters and worlds in games.',
       hoodie: 0xffb703, prop: 'brush', bonus: 'stack', bonusLabel: 'Year 3 · Build the World',
     },
     {
-      id: 'xr', name: 'The Reality Hacker', emoji: '🥽',
+      id: 'xr', name: 'The VR Maker', short: 'VR games', emoji: '🥽',
       course: "B.A (Hons) in Augmented Reality & Virtual Reality",
-      line: 'Build games you can step inside.',
+      line: 'You build games people play inside a VR headset.',
       hoodie: 0x9b5cff, prop: 'vr', bonusLabel: 'Year 4 · Choose Your Path', bonus: 'run',
     },
   ],
@@ -68,64 +68,51 @@ export const CONFIG = {
   ],
   qualifications: ['10th Pass', '12th Pursuing', '12th Pass', 'Undergraduate', 'Graduate', 'Others'],
 
-  // ---- Year 1 · The Big Money (higher or lower) -----------------------
-  // value is in the unit shown; money values are US$ billions.
+  // ---- Year 1 · Money quiz (MORE or LESS) ----------------------------
+  // q = the question, short and plain. `show` = what the tower label says.
+  // Sources: Newzoo (games), Gower Street (movies), IFPI (music),
+  // ConcernedApe press site (Stardew Valley), Lumikai 2025 (India gamers).
   market: [
     {
-      known: { label: 'Video games', sub: 'worldwide · 2025', value: 201.6, money: true },
-      hidden: { label: 'Movie tickets', sub: 'every cinema on Earth · 2025', value: 33.6, money: true },
-      answer: 'lower',
-      fact: 'Games earned about 6× more than every movie ticket sold on the planet.',
-      src: 'Newzoo · Gower Street',
+      q: 'Video games earned <b>$202 billion</b> last year. Did movies earn more or less?',
+      known: { name: 'Games', value: 201.6, show: '$202B' },
+      hidden: { name: 'Movies', value: 33.6, show: '$34B' },
+      answer: 'less',
+      reveal: 'Movies earned $34 billion. Games earned 6 times more! 🤯',
     },
     {
-      known: { label: 'Video games', sub: 'worldwide · 2025', value: 201.6, money: true },
-      hidden: { label: 'All recorded music', sub: 'streaming, vinyl, CDs · 2025', value: 31.7, money: true },
-      answer: 'lower',
-      fact: 'All the music in the world earned about one sixth of what games did.',
-      src: 'Newzoo · IFPI',
+      q: 'And music? Did all the music in the world earn more or less than games?',
+      known: { name: 'Games', value: 201.6, show: '$202B' },
+      hidden: { name: 'Music', value: 31.7, show: '$32B' },
+      answer: 'less',
+      reveal: 'Music earned $32 billion. Games win again! 🎮',
     },
     {
-      known: { label: 'Movies + music', sub: 'put together · 2025', value: 65.3, money: true },
-      hidden: { label: 'Mobile games', sub: 'just the games on phones · 2025', value: 113.3, money: true },
-      answer: 'higher',
-      fact: 'Just the games on phones beat movies and music combined.',
-      src: 'Newzoo',
+      q: 'One person made the game <b>Stardew Valley</b> alone. Did it sell more or less than 10 million copies?',
+      known: { name: '10 million', value: 10, show: '10M' },
+      hidden: { name: 'Stardew', value: 41, show: '41M' },
+      answer: 'more',
+      reveal: 'It sold 41 million copies. Made by just one person! 💡',
     },
     {
-      known: { label: 'A big hit', sub: 'copies sold', value: 10, unit: 'M' },
-      hidden: { label: 'Stardew Valley', sub: 'made by ONE developer', value: 41, unit: 'M' },
-      answer: 'higher',
-      fact: 'One person made it, and it sold 41 million copies by the end of 2024. Skills beat budgets.',
-      src: 'ConcernedApe press site',
-    },
-    {
-      known: { label: 'People in the USA', sub: 'whole country', value: 340, unit: 'M' },
-      hidden: { label: 'Gamers in India', sub: '2025', value: 555, unit: 'M' },
-      answer: 'higher',
-      fact: 'India has one of the biggest player bases on Earth, and it needs Indian game makers.',
-      src: 'Lumikai 2025',
+      q: 'The USA has 340 million people. Does India have more or less <b>gamers</b> than that?',
+      known: { name: 'USA people', value: 340, show: '340M' },
+      hidden: { name: 'India gamers', value: 555, show: '555M' },
+      answer: 'more',
+      reveal: 'India has 555 million gamers. They need Indian game makers! 🇮🇳',
     },
   ],
   marketWrap: {
-    title: 'Games are bigger than movies + music. About 3× bigger.',
-    lines: [
-      ['$201.6B', 'Global games, 2025 (≈ ₹17 lakh crore)'],
-      ['$234B', 'Where it is heading by 2028'],
-      ['+17%', "India's video-game market growth in 2025"],
-    ],
-    note: 'Someone has to build all those games. Why not you?',
-    src: 'Newzoo, Gower Street, IFPI, Lumikai',
+    title: 'Games earn more than movies and music put together. 💰',
+    note: 'Somebody has to make all these games. Why not you?',
+    src: 'Numbers: Newzoo, Gower Street, IFPI, Lumikai (2025)',
   },
 
   // ---- Year 4 · Two paths (edit freely) -------------------------------
   compare: [
-    { k: 'Focus', other: 'Games are one subject among many', bsp: '100% games, since 2010' },
-    { k: 'Teachers', other: 'Mostly academic faculty', bsp: 'Industry veterans with 10+ years in games' },
-    { k: 'Learning', other: 'Theory first, exams first', bsp: 'Hands-on, built like real studio projects' },
-    { k: 'Portfolio', other: 'Up to you to build', bsp: 'Built into the course, plus our accelerator program' },
-    { k: 'Your game', other: 'A final-year project, if any', bsp: 'Student games that win: IGDC Student Game of the Year 2019 · 2023 · 2025' },
-    { k: 'Careers', other: 'Few game studios on campus', bsp: '100% placement support · alumni at EA Sports, Product Madness, Sumo Digital' },
+    { other: 'Learn from books', bsp: 'Learn from game industry experts' },
+    { other: 'Finish with marks', bsp: 'Finish with your own games' },
+    { other: 'Find a job alone', bsp: '100% placement support' },
   ],
 
   // ---- Launch Day · real proof -----------------------------------------

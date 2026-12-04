@@ -120,7 +120,7 @@ export async function play(ctx) {
   const canvas = E.renderer.domElement;
   const onDown = () => drop();
   canvas.addEventListener('pointerdown', onDown);
-  hud.right(bonus > 1 ? '<span class="bonus">Artist bonus ×1.25</span>' : '');
+  hud.right('');
   hud.mid('<span class="combo">TAP TO DROP</span>');
   newBlock();
 
@@ -161,5 +161,5 @@ export async function play(ctx) {
   await new Promise((r) => setTimeout(r, 1700));
   E.updaters.delete(anim);
   const floors = placed.length - 1;
-  return { score, stars: floors >= 25 ? 3 : floors >= 12 ? 2 : 1, detail: `${floors} floors · ${perfects} perfect drops` };
+  return { score, stars: floors >= 25 ? 3 : floors >= 12 ? 2 : 1, detail: `You built ${floors} floors!` };
 }

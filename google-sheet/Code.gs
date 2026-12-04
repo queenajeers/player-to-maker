@@ -8,11 +8,11 @@
  *   - "Plays": anonymous play counts (started / finished / opened the form), no personal data
  */
 
-// Optional: get an email for every "hot" lead (interest 4 or 5). Leave '' to switch off.
+// Optional: get an email for every "hot" lead (answered "Yes, I want to join!"). Leave '' to switch off.
 const NOTIFY_EMAIL = '';
 
 const LEAD_HEADERS = [
-  'Received at', 'Name', 'Mobile', 'Email', 'City', 'Studying now', 'Course', 'Interest (1-5)', 'Interest',
+  'Received at', 'Name', 'Mobile', 'Email', 'City', 'Studying now', 'Course', 'Interest (1-3)', 'Interest',
   'Join when', "Parent's mobile", 'Score', 'Rank', 'Role played', 'Game name', 'Genre', 'Level scores',
   'Play time (s)', 'Times played', 'Player code', 'Referred by (code)', 'utm_source', 'utm_medium',
   'utm_campaign', 'Device', 'Lead ID',
@@ -35,7 +35,7 @@ function doPost(e) {
         clean_(d.ref), clean_(d.referredBy), clean_(d.utm_source), clean_(d.utm_medium), clean_(d.utm_campaign),
         clean_(d.device), clean_(d.leadId),
       ]);
-      if (NOTIFY_EMAIL && Number(d.interest) >= 4) {
+      if (NOTIFY_EMAIL && Number(d.interest) >= 3) {
         MailApp.sendEmail(NOTIFY_EMAIL, `🔥 New hot lead: ${clean_(d.name)} (${clean_(d.city)})`,
           `${clean_(d.name)} · ${clean_(d.phone)} · ${clean_(d.email)}\n${clean_(d.course)}\nInterest: ${clean_(d.interestLabel)} · Join: ${clean_(d.joinWhen)}\nScore ${num_(d.score)} (${clean_(d.rank)})`);
       }
